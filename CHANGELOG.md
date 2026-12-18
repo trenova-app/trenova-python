@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/trenova-app/trenova-python/compare/v0.1.0...v0.2.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* revenueGoalCents is removed from fleet codes; use revenueGoal.
+
+### Features
+
+* fleet revenue goals in any currency, move splits and shipment controls ([8eedaa7](https://github.com/trenova-app/trenova-python/commit/8eedaa7ec48512d486c3f910a09964a6f0928923))
+
 ## 0.1.0 (2026-12-16)
 
 
