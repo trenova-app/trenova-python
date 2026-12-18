@@ -799,6 +799,58 @@ class TrailersApi:
         "Edit trailers (trailer:update)"
         return self._transport.call("POST", "/api/v1/tms/trailers/bulk-update", {}, body, True, idempotency_key)
 
+class AccessorialChargesApi:
+    def __init__(self, transport: Transport):
+        self._transport = transport
+
+    def list(self, *, query: str | None = None, limit: int | None = None, count: bool | None = None, after: str | None = None, sort: str | None = None, field_filters: str | None = None, filter_groups: str | None = None, aggregate_filters: str | None = None) -> CursorAccessorialChargePage:
+        "List accessorial charges (accessorial_charge:read)"
+        return self._transport.call("GET", "/api/v1/tms/accessorial-charges", {"query": query, "limit": limit, "count": count, "after": after, "sort": sort, "fieldFilters": field_filters, "filterGroups": filter_groups, "aggregateFilters": aggregate_filters}, None, False)
+
+    def list_pages(self, *, query: str | None = None, limit: int | None = None, count: bool | None = None, after: str | None = None, sort: str | None = None, field_filters: str | None = None, filter_groups: str | None = None, aggregate_filters: str | None = None) -> Iterator[CursorAccessorialChargePage]:
+        while True:
+            page = self.list(query=query, limit=limit, count=count, after=after, sort=sort, field_filters=field_filters, filter_groups=filter_groups, aggregate_filters=aggregate_filters)
+            yield page
+            after = page.get("endCursor")
+            if not after:
+                return
+
+    def create(self, body: AccessorialChargeDraft, *, idempotency_key: str | None = None) -> AccessorialCharge:
+        "Add an accessorial charge (accessorial_charge:create)"
+        return self._transport.call("POST", "/api/v1/tms/accessorial-charges", {}, body, True, idempotency_key)
+
+    def list_facets(self, *, fields: str, query: str | None = None, field_filters: str | None = None, filter_groups: str | None = None) -> ListFacets:
+        "Count accessorial charges by value (accessorial_charge:read)"
+        return self._transport.call("GET", "/api/v1/tms/accessorial-charges/facets", {"fields": fields, "query": query, "fieldFilters": field_filters, "filterGroups": filter_groups}, None, False)
+
+    def list_options(self, *, currency: CurrencyCode | None = None, query: str | None = None, limit: int | None = None, after: str | None = None, ids: str | None = None) -> CursorAccessorialChargeOptionPage:
+        "Pick an accessorial charge (accessorial_charge:read)"
+        return self._transport.call("GET", "/api/v1/tms/accessorial-charges/select-options", {"currency": currency, "query": query, "limit": limit, "after": after, "ids": ids}, None, False)
+
+    def list_options_pages(self, *, currency: CurrencyCode | None = None, query: str | None = None, limit: int | None = None, after: str | None = None, ids: str | None = None) -> Iterator[CursorAccessorialChargeOptionPage]:
+        while True:
+            page = self.list_options(currency=currency, query=query, limit=limit, after=after, ids=ids)
+            yield page
+            after = page.get("endCursor")
+            if not after:
+                return
+
+    def get(self, accessorial_charge_id: str) -> AccessorialCharge:
+        "Read an accessorial charge (accessorial_charge:read)"
+        return self._transport.call("GET", f"/api/v1/tms/accessorial-charges/{segment(accessorial_charge_id)}", {}, None, False)
+
+    def replace(self, accessorial_charge_id: str, body: AccessorialChargeReplacement, *, idempotency_key: str | None = None) -> AccessorialCharge:
+        "Replace an accessorial charge (accessorial_charge:update)"
+        return self._transport.call("PUT", f"/api/v1/tms/accessorial-charges/{segment(accessorial_charge_id)}", {}, body, True, idempotency_key)
+
+    def update(self, accessorial_charge_id: str, body: AccessorialChargePatch, *, idempotency_key: str | None = None) -> AccessorialCharge:
+        "Change an accessorial charge (accessorial_charge:update)"
+        return self._transport.call("PATCH", f"/api/v1/tms/accessorial-charges/{segment(accessorial_charge_id)}", {}, body, True, idempotency_key)
+
+    def update_many(self, body: AccessorialChargeChanges, *, idempotency_key: str | None = None) -> CursorAccessorialChargePage:
+        "Edit accessorial charges (accessorial_charge:update)"
+        return self._transport.call("POST", "/api/v1/tms/accessorial-charges/bulk-update", {}, body, True, idempotency_key)
+
 class ServiceTypesApi:
     def __init__(self, transport: Transport):
         self._transport = transport
@@ -1043,9 +1095,21 @@ class FormulaTemplatesApi:
         "Check Tariff source, run tests and preview charges (formula_template:read)"
         return self._transport.call("POST", "/api/v1/tms/formula-templates/preview", {}, body, True, idempotency_key)
 
+    def backtest(self, formula_template_id: str, body: FormulaBacktestRequest, *, idempotency_key: str | None = None) -> FormulaBacktest:
+        "Compare a draft or an approved revision with recorded shipment freight (formula_template:read)"
+        return self._transport.call("POST", f"/api/v1/tms/formula-templates/{segment(formula_template_id)}/backtest", {}, body, True, idempotency_key)
+
     def evaluate(self, formula_template_id: str, body: FormulaEvaluation, *, idempotency_key: str | None = None) -> FormulaPreview:
         "Evaluate the active revision at the expected revision number (formula_template:read)"
         return self._transport.call("POST", f"/api/v1/tms/formula-templates/{segment(formula_template_id)}/evaluate", {}, body, True, idempotency_key)
+
+class ShipmentControlsApi:
+    def __init__(self, transport: Transport):
+        self._transport = transport
+
+    def get(self) -> ShipmentControl:
+        "Read the shipment controls (shipment_control:read)"
+        return self._transport.call("GET", "/api/v1/tms/shipment-controls", {}, None, False)
 
 class ShipmentsApi:
     def __init__(self, transport: Transport):
@@ -1068,7 +1132,7 @@ class ShipmentsApi:
         return self._transport.call("POST", "/api/v1/tms/shipments", {}, body, True, idempotency_key)
 
     def check_bol(self, *, bol: str, customer_id: str | None = None, exclude_shipment_id: str | None = None) -> ShipmentBolCheck:
-        "Check for a bill of lading on a non-canceled shipment (shipment:read)"
+        "Check whether a non-canceled shipment already uses a bill of lading (shipment:read)"
         return self._transport.call("GET", "/api/v1/tms/shipments/check-bol", {"bol": bol, "customerId": customer_id, "excludeShipmentId": exclude_shipment_id}, None, False)
 
     def get_defaults(self) -> ShipmentDefaultsResponse:
@@ -1102,6 +1166,14 @@ class ShipmentsApi:
     def record_stop_event(self, shipment_id: str, body: ShipmentStopEvent, *, idempotency_key: str | None = None) -> Shipment:
         "Record an arrival or departure at the next active stop (shipment:update)"
         return self._transport.call("POST", f"/api/v1/tms/shipments/{segment(shipment_id)}/stop-events", {}, body, True, idempotency_key)
+
+    def split_move(self, shipment_id: str, body: ShipmentMoveSplit, *, idempotency_key: str | None = None) -> Shipment:
+        "Split a move at a relay point (shipment:update)"
+        return self._transport.call("POST", f"/api/v1/tms/shipments/{segment(shipment_id)}/splits", {}, body, True, idempotency_key)
+
+    def rejoin_moves(self, shipment_id: str, body: ShipmentMoveRejoin, *, idempotency_key: str | None = None) -> Shipment:
+        "Rejoin a move with the move after it (shipment:update)"
+        return self._transport.call("POST", f"/api/v1/tms/shipments/{segment(shipment_id)}/rejoins", {}, body, True, idempotency_key)
 
     def complete(self, shipment_id: str, body: ShipmentCompletion, *, idempotency_key: str | None = None) -> Shipment:
         "Complete an in-transit shipment (shipment:update)"
@@ -1465,12 +1537,14 @@ class Trenova:
         self.equipment_types = EquipmentTypesApi(transport)
         self.tractors = TractorsApi(transport)
         self.trailers = TrailersApi(transport)
+        self.accessorial_charges = AccessorialChargesApi(transport)
         self.service_types = ServiceTypesApi(transport)
         self.workers = WorkersApi(transport)
         self.dispatch = DispatchApi(transport)
         self.formula_libraries = FormulaLibrariesApi(transport)
         self.rate_matrices = RateMatricesApi(transport)
         self.formula_templates = FormulaTemplatesApi(transport)
+        self.shipment_controls = ShipmentControlsApi(transport)
         self.shipments = ShipmentsApi(transport)
         self.shipment_types = ShipmentTypesApi(transport)
         self.tag_groups = TagGroupsApi(transport)

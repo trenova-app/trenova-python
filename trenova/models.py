@@ -41,6 +41,9 @@ __all__ = [
     "RecordStatus",
     "TractorFuel",
     "UnitStatus",
+    "ShipmentAccessorialMethod",
+    "FormulaVersionLabel",
+    "ShipmentBolMode",
     "ShipmentLifecycleStatus",
     "ShipmentDisplayStatus",
     "ShipmentProgressStatus",
@@ -62,6 +65,7 @@ __all__ = [
     "ShipmentStopType",
     "ShipmentStopSchedule",
     "ShipmentStopHandling",
+    "ShipmentAccessorialUnit",
     "ShipmentRatingStatus",
     "ShipmentRatingSource",
     "ShipmentStopEventType",
@@ -223,6 +227,7 @@ __all__ = [
     "HazardousMaterialChange",
     "HazardousMaterialChanges",
     "ListFleetCodesQuery",
+    "Money",
     "FleetCode",
     "CursorFleetCodePage",
     "FleetCodeDraft",
@@ -271,6 +276,18 @@ __all__ = [
     "TrailerReplacement",
     "TrailerChange",
     "TrailerChanges",
+    "ListAccessorialChargesQuery",
+    "AccessorialCharge",
+    "CursorAccessorialChargePage",
+    "AccessorialChargeDraft",
+    "ListAccessorialChargeFacetsQuery",
+    "ListAccessorialChargeOptionsQuery",
+    "AccessorialChargeOption",
+    "CursorAccessorialChargeOptionPage",
+    "AccessorialChargeReplacement",
+    "AccessorialChargePatch",
+    "AccessorialChargeChange",
+    "AccessorialChargeChanges",
     "ListServiceTypesQuery",
     "ServiceType",
     "CursorServiceTypePage",
@@ -334,6 +351,8 @@ __all__ = [
     "ListFormulaLibraryVersionsQuery",
     "RatingEntryRevision",
     "RatingEntryVersions",
+    "FormulaCoverage",
+    "FormulaTraceEvent",
     "RatingReference",
     "FormulaInputDescriptorFieldsItem",
     "FormulaInputDescriptor",
@@ -342,7 +361,6 @@ __all__ = [
     "FormulaDeclaration",
     "FormulaDiagnostic",
     "FormulaTestResult",
-    "Money",
     "FormulaPreviewLine",
     "FormulaPreview",
     "FormulaInput",
@@ -351,6 +369,7 @@ __all__ = [
     "ListRateMatrixFacetsQuery",
     "ListRateMatrixVersionsQuery",
     "ListFormulaTemplatesQuery",
+    "FormulaActivation",
     "FormulaTemplateSummary",
     "CursorFormulaTemplatePage",
     "ListFormulaTemplateFacetsQuery",
@@ -361,8 +380,17 @@ __all__ = [
     "ListFormulaReferencesQuery",
     "FormulaReferencesItemsItem",
     "FormulaReferences",
+    "FormulaHoliday",
+    "FormulaAccessorial",
+    "FormulaCommodity",
+    "FormulaSupplement",
     "FormulaPreviewRequest",
+    "FormulaBacktestRow",
+    "FormulaBacktest",
+    "FormulaBacktestRequest",
     "FormulaEvaluation",
+    "ShipmentWeight",
+    "ShipmentControl",
     "ListShipmentsQuery",
     "ShipmentSummary",
     "CursorShipmentPage",
@@ -370,10 +398,10 @@ __all__ = [
     "ShipmentOperatingContext",
     "ShipmentDistance",
     "ShipmentJurisdictionDistance",
-    "ShipmentWeight",
     "ShipmentTemperature",
     "ShipmentStop",
     "ShipmentMove",
+    "ShipmentAccessorial",
     "ShipmentLength",
     "ShipmentDimensions",
     "ShipmentTemperatureRange",
@@ -403,8 +431,11 @@ __all__ = [
     "ShipmentVersion",
     "ShipmentCancellationRequest",
     "ShipmentStopEvent",
+    "ShipmentMoveSplit",
+    "ShipmentMoveRejoin",
     "ShipmentCompletion",
     "ShipmentFormulaRate",
+    "ShipmentManualRateCharges",
     "ShipmentManualRate",
     "ListShipmentTypesQuery",
     "ShipmentTypeSummary",
@@ -580,6 +611,12 @@ TractorFuel = Literal["Diesel", "Gasoline", "Gasohol", "Propane", "CNG", "LNG", 
 
 UnitStatus = Literal["Available", "OutOfService", "AtMaintenance", "Sold"]
 
+ShipmentAccessorialMethod = Literal["Flat", "PerUnit", "Percentage"]
+
+FormulaVersionLabel = Literal["Stable", "Production", "Draft", "Testing", "Deprecated"]
+
+ShipmentBolMode = Literal["Off", "Warn", "Block"]
+
 ShipmentLifecycleStatus = Literal["Draft", "Open", "InTransit", "Completed", "Canceled"]
 
 ShipmentDisplayStatus = Literal["Draft", "New", "PartiallyAssigned", "Assigned", "InTransit", "PartiallyCompleted", "Completed", "ReadyToInvoice", "Invoiced", "Canceled"]
@@ -621,6 +658,8 @@ ShipmentStopType = Literal["Pickup", "Delivery", "SplitPickup", "SplitDelivery"]
 ShipmentStopSchedule = Literal["Open", "Appointment"]
 
 ShipmentStopHandling = Literal["Live", "Drop"]
+
+ShipmentAccessorialUnit = Literal["Mile", "Kilometer", "Hour", "Day", "Stop"]
 
 ShipmentRatingStatus = Literal["Unrated", "Rated", "Overridden", "NeedsReview"]
 
@@ -2305,12 +2344,17 @@ ListFleetCodesQuery = TypedDict("ListFleetCodesQuery", {
     "aggregateFilters": NotRequired["str"],
 })
 
+Money = TypedDict("Money", {
+    "amount": "str",
+    "currency": "CurrencyCode",
+})
+
 FleetCode = TypedDict("FleetCode", {
     "id": "str",
     "code": "str",
     "description": "str",
     "managerId": "str",
-    "revenueGoalCents": "int | None",
+    "revenueGoal": "Money | None",
     "deadheadGoalBps": "int | None",
     "color": "str",
     "status": "RecordStatus",
@@ -2337,7 +2381,7 @@ FleetCodeDraft = TypedDict("FleetCodeDraft", {
     "code": "str",
     "description": "str",
     "managerId": "str",
-    "revenueGoalCents": "int | None",
+    "revenueGoal": "Money | None",
     "deadheadGoalBps": "int | None",
     "color": "str",
     "status": "RecordStatus",
@@ -2361,7 +2405,7 @@ FleetCodeReplacement = TypedDict("FleetCodeReplacement", {
     "code": "str",
     "description": "str",
     "managerId": "str",
-    "revenueGoalCents": "int | None",
+    "revenueGoal": "Money | None",
     "deadheadGoalBps": "int | None",
     "color": "str",
     "status": "RecordStatus",
@@ -2849,6 +2893,121 @@ TrailerChange = TypedDict("TrailerChange", {
 
 TrailerChanges = TypedDict("TrailerChanges", {
     "changes": "list[TrailerChange]",
+})
+
+ListAccessorialChargesQuery = TypedDict("ListAccessorialChargesQuery", {
+    "query": NotRequired["str"],
+    "limit": NotRequired["int"],
+    "count": NotRequired["bool"],
+    "after": NotRequired["str"],
+    "sort": NotRequired["str"],
+    "fieldFilters": NotRequired["str"],
+    "filterGroups": NotRequired["str"],
+    "aggregateFilters": NotRequired["str"],
+})
+
+AccessorialCharge = TypedDict("AccessorialCharge", {
+    "id": "str",
+    "code": "str",
+    "description": "str",
+    "status": "RecordStatus",
+    "method": "ShipmentAccessorialMethod",
+    "rateUnit": "Literal[\"\", \"Mile\", \"Kilometer\", \"Hour\", \"Day\", \"Stop\"]",
+    "rate": "str",
+    "currency": "Literal[\"\", \"CAD\", \"EUR\", \"GBP\", \"MXN\", \"TWD\", \"USD\"]",
+    "version": "int",
+    "createdAt": "int",
+    "updatedAt": "int",
+})
+
+CursorAccessorialChargePage = TypedDict("CursorAccessorialChargePage", {
+    "totalCount": NotRequired["int"],
+    "endCursor": "str",
+    "offset": "int",
+    "previousCursor": "str",
+    "results": "list[AccessorialCharge]",
+    "count": NotRequired["int"],
+    "totalCountExact": NotRequired["bool"],
+    "fuzzy": NotRequired["bool"],
+    "hasNextPage": "bool",
+    "next": "str",
+    "previous": "str",
+})
+
+AccessorialChargeDraft = TypedDict("AccessorialChargeDraft", {
+    "code": "str",
+    "description": "str",
+    "status": "RecordStatus",
+    "method": "ShipmentAccessorialMethod",
+    "rateUnit": "Literal[\"\", \"Mile\", \"Kilometer\", \"Hour\", \"Day\", \"Stop\"]",
+    "rate": "str",
+    "currency": "Literal[\"\", \"CAD\", \"EUR\", \"GBP\", \"MXN\", \"TWD\", \"USD\"]",
+})
+
+ListAccessorialChargeFacetsQuery = TypedDict("ListAccessorialChargeFacetsQuery", {
+    "fields": "str",
+    "query": NotRequired["str"],
+    "fieldFilters": NotRequired["str"],
+    "filterGroups": NotRequired["str"],
+})
+
+ListAccessorialChargeOptionsQuery = TypedDict("ListAccessorialChargeOptionsQuery", {
+    "currency": NotRequired["CurrencyCode"],
+    "query": NotRequired["str"],
+    "limit": NotRequired["int"],
+    "after": NotRequired["str"],
+    "ids": NotRequired["str"],
+})
+
+AccessorialChargeOption = TypedDict("AccessorialChargeOption", {
+    "id": "str",
+    "label": "str",
+    "description": "str",
+    "method": "ShipmentAccessorialMethod",
+    "rateUnit": "Literal[\"\", \"Mile\", \"Kilometer\", \"Hour\", \"Day\", \"Stop\"]",
+    "rate": "str",
+    "currency": "Literal[\"\", \"CAD\", \"EUR\", \"GBP\", \"MXN\", \"TWD\", \"USD\"]",
+})
+
+CursorAccessorialChargeOptionPage = TypedDict("CursorAccessorialChargeOptionPage", {
+    "endCursor": "str",
+    "offset": "int",
+    "previousCursor": "str",
+    "results": "list[AccessorialChargeOption]",
+    "fuzzy": NotRequired["bool"],
+    "hasNextPage": "bool",
+    "next": "str",
+    "previous": "str",
+})
+
+AccessorialChargeReplacement = TypedDict("AccessorialChargeReplacement", {
+    "code": "str",
+    "description": "str",
+    "status": "RecordStatus",
+    "method": "ShipmentAccessorialMethod",
+    "rateUnit": "Literal[\"\", \"Mile\", \"Kilometer\", \"Hour\", \"Day\", \"Stop\"]",
+    "rate": "str",
+    "currency": "Literal[\"\", \"CAD\", \"EUR\", \"GBP\", \"MXN\", \"TWD\", \"USD\"]",
+    "version": "int",
+})
+
+AccessorialChargePatch = TypedDict("AccessorialChargePatch", {
+    "version": "int",
+    "code": NotRequired["str"],
+    "description": NotRequired["str"],
+    "status": NotRequired["RecordStatus"],
+})
+
+AccessorialChargeChange = TypedDict("AccessorialChargeChange", {
+    "accessorialChargeId": "str",
+    "version": NotRequired["int"],
+    "code": NotRequired["str"],
+    "description": NotRequired["str"],
+    "status": NotRequired["RecordStatus"],
+})
+
+AccessorialChargeChanges = TypedDict("AccessorialChargeChanges", {
+    "changes": "list[AccessorialChargeChange]",
 })
 
 ListServiceTypesQuery = TypedDict("ListServiceTypesQuery", {
@@ -3599,6 +3758,31 @@ RatingEntryVersions = TypedDict("RatingEntryVersions", {
     "hasNextPage": "bool",
 })
 
+FormulaCoverage = TypedDict("FormulaCoverage", {
+    "reached": "int",
+    "total": "int",
+})
+
+FormulaTraceEvent = TypedDict("FormulaTraceEvent", {
+    "kind": "Literal[\"bind\", \"assign\", \"branch\", \"arm\", \"loop\", \"iteration\", \"charge\", \"dropped\", \"note\", \"review\", \"refusal\", \"lookup\", \"choice\", \"truncated\"]",
+    "display": NotRequired["str"],
+    "name": NotRequired["str"],
+    "label": NotRequired["str"],
+    "code": NotRequired["str | None"],
+    "text": NotRequired["str"],
+    "message": NotRequired["str"],
+    "iterations": NotRequired["int"],
+    "index": NotRequired["int"],
+    "arm": NotRequired["int"],
+    "lookup": NotRequired["int"],
+    "taken": NotRequired["int | None"],
+    "chosen": NotRequired["str | None"],
+    "value": NotRequired["Any"],
+    "limit": NotRequired["Any"],
+    "range": NotRequired["Any"],
+    "subtotal": NotRequired["Any"],
+})
+
 RatingReference = TypedDict("RatingReference", {
     "kind": "Literal[\"Library\", \"Matrix\"]",
     "code": "str",
@@ -3657,17 +3841,17 @@ FormulaTestResult = TypedDict("FormulaTestResult", {
     "message": "str",
 })
 
-Money = TypedDict("Money", {
-    "amount": "str",
-    "currency": "CurrencyCode",
-})
-
 FormulaPreviewLine = TypedDict("FormulaPreviewLine", {
     "label": "str",
     "amount": "Money",
 })
 
 FormulaPreview = TypedDict("FormulaPreview", {
+    "coverage": NotRequired["FormulaCoverage"],
+    "trace": NotRequired["list[FormulaTraceEvent]"],
+    "choices": NotRequired["list[dict[str, Any]]"],
+    "lookups": NotRequired["list[dict[str, Any]]"],
+    "scaffold": NotRequired["str"],
     "references": NotRequired["list[RatingReference]"],
     "valid": "bool",
     "passed": "bool",
@@ -3733,6 +3917,11 @@ ListFormulaTemplatesQuery = TypedDict("ListFormulaTemplatesQuery", {
     "aggregateFilters": NotRequired["str"],
 })
 
+FormulaActivation = TypedDict("FormulaActivation", {
+    "revision": "int",
+    "effectiveAt": "int",
+})
+
 FormulaTemplateSummary = TypedDict("FormulaTemplateSummary", {
     "id": "str",
     "name": "str",
@@ -3742,6 +3931,14 @@ FormulaTemplateSummary = TypedDict("FormulaTemplateSummary", {
     "distanceUnit": "Literal[\"mi\", \"km\"]",
     "weightUnit": "Literal[\"lb\", \"kg\"]",
     "status": "Literal[\"Draft\", \"InReview\", \"Active\"]",
+    "archived": NotRequired["bool"],
+    "sourceTemplateId": NotRequired["str"],
+    "sourceRevision": NotRequired["int"],
+    "sourceVersion": NotRequired["int"],
+    "billingRevision": NotRequired["int"],
+    "scheduledRevision": NotRequired["int"],
+    "scheduledAt": NotRequired["int"],
+    "laterActivations": NotRequired["list[FormulaActivation]"],
     "revision": "int",
     "activeRevision": "int",
     "version": "int",
@@ -3779,6 +3976,14 @@ FormulaTemplate = TypedDict("FormulaTemplate", {
     "distanceUnit": "Literal[\"mi\", \"km\"]",
     "weightUnit": "Literal[\"lb\", \"kg\"]",
     "status": "Literal[\"Draft\", \"InReview\", \"Active\"]",
+    "archived": NotRequired["bool"],
+    "sourceTemplateId": NotRequired["str"],
+    "sourceRevision": NotRequired["int"],
+    "sourceVersion": NotRequired["int"],
+    "billingRevision": NotRequired["int"],
+    "scheduledRevision": NotRequired["int"],
+    "scheduledAt": NotRequired["int"],
+    "laterActivations": NotRequired["list[FormulaActivation]"],
     "revision": "int",
     "activeRevision": "int",
     "version": "int",
@@ -3793,6 +3998,8 @@ FormulaTemplate = TypedDict("FormulaTemplate", {
     "approvedById": "str | None",
     "approvedAt": "int | None",
     "reviewComment": "str",
+    "reviewerId": NotRequired["str"],
+    "submissionNote": NotRequired["str"],
 })
 
 ListFormulaTemplateVersionsQuery = TypedDict("ListFormulaTemplateVersionsQuery", {
@@ -3815,6 +4022,9 @@ FormulaTemplateRevision = TypedDict("FormulaTemplateRevision", {
     "approvedById": "str",
     "approvedAt": "int",
     "reviewComment": "str",
+    "reviewerId": NotRequired["str"],
+    "submissionNote": NotRequired["str"],
+    "labels": NotRequired["list[FormulaVersionLabel]"],
 })
 
 FormulaTemplateVersions = TypedDict("FormulaTemplateVersions", {
@@ -3843,7 +4053,48 @@ FormulaReferences = TypedDict("FormulaReferences", {
     "items": "list[FormulaReferencesItemsItem]",
 })
 
+FormulaHoliday = TypedDict("FormulaHoliday", {
+    "date": "str",
+    "name": "str",
+})
+
+FormulaAccessorial = TypedDict("FormulaAccessorial", {
+    "code": "str",
+    "quantity": "int",
+})
+
+FormulaCommodity = TypedDict("FormulaCommodity", {
+    "name": "str",
+    "weight": "str",
+    "pieces": "int",
+    "length": NotRequired["str"],
+    "width": NotRequired["str"],
+    "height": NotRequired["str"],
+    "freightClass": NotRequired["Literal[\"Class50\", \"Class55\", \"Class60\", \"Class65\", \"Class70\", \"Class77_5\", \"Class85\", \"Class92_5\", \"Class100\", \"Class110\", \"Class125\", \"Class150\", \"Class175\", \"Class200\", \"Class250\", \"Class300\", \"Class400\", \"Class500\"]"],
+    "hazmat": "bool",
+    "stackable": "bool",
+})
+
+FormulaSupplement = TypedDict("FormulaSupplement", {
+    "fuelPrice": NotRequired["str"],
+    "fuelPriceDate": NotRequired["str"],
+    "fuelIndex": NotRequired["str"],
+    "originZones": NotRequired["list[str]"],
+    "destinationZones": NotRequired["list[str]"],
+    "holidays": NotRequired["list[FormulaHoliday]"],
+    "mode": NotRequired["Literal[\"Sell\", \"Buy\"]"],
+    "sellTotal": NotRequired["str"],
+    "accessorials": NotRequired["list[FormulaAccessorial]"],
+    "commodities": NotRequired["list[FormulaCommodity]"],
+})
+
 FormulaPreviewRequest = TypedDict("FormulaPreviewRequest", {
+    "sampleDate": NotRequired["str"],
+    "supplement": NotRequired["FormulaSupplement"],
+    "shipmentId": NotRequired["str"],
+    "shipmentVersion": NotRequired["int"],
+    "trace": NotRequired["bool"],
+    "testName": NotRequired["str"],
     "savedId": NotRequired["str"],
     "savedVersion": NotRequired["int"],
     "source": "str",
@@ -3856,11 +4107,67 @@ FormulaPreviewRequest = TypedDict("FormulaPreviewRequest", {
     "inputs": NotRequired["list[FormulaInput]"],
 })
 
+FormulaBacktestRow = TypedDict("FormulaBacktestRow", {
+    "shipmentId": "str",
+    "proNumber": "str",
+    "revision": "int",
+    "adjusted": "bool",
+    "current": "Money",
+    "candidate": "Money | None",
+    "delta": "Money | None",
+    "reason": "str",
+    "refused": "bool",
+    "lines": "list[FormulaPreviewLine]",
+    "distance": "str",
+    "weight": "str",
+})
+
+FormulaBacktest = TypedDict("FormulaBacktest", {
+    "results": "list[FormulaBacktestRow]",
+    "checked": "int",
+    "truncated": "bool",
+    "rated": "int",
+    "increased": "int",
+    "decreased": "int",
+    "current": "Money",
+    "candidate": "Money",
+    "delta": "Money",
+})
+
+FormulaBacktestRequest = TypedDict("FormulaBacktestRequest", {
+    "source": NotRequired["str"],
+    "revision": NotRequired["int"],
+    "savedVersion": NotRequired["int"],
+    "country": NotRequired["Literal[\"US\", \"CA\", \"MX\", \"DE\", \"FR\", \"ES\", \"TW\"]"],
+    "currency": NotRequired["CurrencyCode"],
+    "distanceUnit": NotRequired["Literal[\"mi\", \"km\"]"],
+    "weightUnit": NotRequired["Literal[\"lb\", \"kg\"]"],
+    "limit": "int",
+})
+
 FormulaEvaluation = TypedDict("FormulaEvaluation", {
+    "shipmentId": NotRequired["str"],
+    "shipmentVersion": NotRequired["int"],
+    "supplement": NotRequired["FormulaSupplement"],
     "revision": "int",
     "distance": "str",
     "weight": NotRequired["str"],
     "inputs": NotRequired["list[FormulaInput]"],
+})
+
+ShipmentWeight = TypedDict("ShipmentWeight", {
+    "value": "str",
+    "unit": "WeightUnit",
+})
+
+ShipmentControl = TypedDict("ShipmentControl", {
+    "id": NotRequired["str"],
+    "duplicateBolCheck": "ShipmentBolMode",
+    "maxFreightWeight": "ShipmentWeight | None",
+    "autoCancelEnabled": "bool",
+    "autoCancelAfterDays": "int",
+    "version": "int",
+    "updatedAt": NotRequired["int"],
 })
 
 ListShipmentsQuery = TypedDict("ListShipmentsQuery", {
@@ -3957,11 +4264,6 @@ ShipmentJurisdictionDistance = TypedDict("ShipmentJurisdictionDistance", {
     "distanceProfileId": NotRequired["str"],
 })
 
-ShipmentWeight = TypedDict("ShipmentWeight", {
-    "value": "str",
-    "unit": "WeightUnit",
-})
-
 ShipmentTemperature = TypedDict("ShipmentTemperature", {
     "value": "str",
     "unit": "TemperatureUnit",
@@ -3997,6 +4299,7 @@ ShipmentStop = TypedDict("ShipmentStop", {
 
 ShipmentMove = TypedDict("ShipmentMove", {
     "id": "str",
+    "number": "str",
     "version": "int",
     "distanceSource": NotRequired["str"],
     "distanceProvider": NotRequired["str"],
@@ -4017,6 +4320,15 @@ ShipmentMove = TypedDict("ShipmentMove", {
     "billingDistance": "ShipmentDistance | None",
     "fuelDistance": "ShipmentDistance | None",
     "stops": "list[ShipmentStop]",
+})
+
+ShipmentAccessorial = TypedDict("ShipmentAccessorial", {
+    "code": "str",
+    "description": "str",
+    "method": "ShipmentAccessorialMethod",
+    "rate": "str",
+    "quantity": NotRequired["str"],
+    "rateUnit": NotRequired["ShipmentAccessorialUnit"],
 })
 
 ShipmentLength = TypedDict("ShipmentLength", {
@@ -4092,7 +4404,8 @@ ShipmentRating = TypedDict("ShipmentRating", {
 
 ShipmentCancellation = TypedDict("ShipmentCancellation", {
     "previousStatus": "ShipmentLifecycleStatus",
-    "canceledBy": "str",
+    "canceledBy": NotRequired["str"],
+    "canceledBySystem": NotRequired["str"],
     "canceledAt": "int",
     "reason": "str",
 })
@@ -4152,6 +4465,7 @@ Shipment = TypedDict("Shipment", {
     "billingTransferStatus": "ShipmentBillingTransferStatus",
     "operatingContext": "ShipmentOperatingContext",
     "moves": "list[ShipmentMove]",
+    "accessorials": "list[ShipmentAccessorial]",
     "freight": "ShipmentFreight",
     "charges": "ShipmentCharges | None",
     "rating": "ShipmentRating",
@@ -4161,6 +4475,7 @@ Shipment = TypedDict("Shipment", {
     "transferredToBillingAt": "int | None",
     "markedReadyToBillAt": "int | None",
     "billedAt": "int | None",
+    "reinstatedAt": "int | None",
     "statusChangedAt": "int",
     "requirements": "ShipmentRequirements",
 })
@@ -4227,9 +4542,9 @@ ShipmentFreightInput = TypedDict("ShipmentFreightInput", {
 })
 
 ShipmentDraft = TypedDict("ShipmentDraft", {
-    "serviceTypeId": NotRequired["str | None"],
+    "serviceTypeId": "str",
     "shipmentTypeId": NotRequired["str | None"],
-    "customerId": NotRequired["str | None"],
+    "customerId": "str",
     "billToCustomerId": NotRequired["str | None"],
     "tractorTypeId": NotRequired["str | None"],
     "trailerTypeId": NotRequired["str | None"],
@@ -4240,7 +4555,8 @@ ShipmentDraft = TypedDict("ShipmentDraft", {
     "reference": NotRequired["str"],
     "freightTerms": NotRequired["ShipmentFreightTerms"],
     "operatingContext": NotRequired["ShipmentOperatingDefaults"],
-    "moves": NotRequired["list[ShipmentMoveInput]"],
+    "moves": "list[ShipmentMoveInput]",
+    "accessorials": NotRequired["list[ShipmentAccessorial]"],
     "freight": NotRequired["ShipmentFreightInput"],
 })
 
@@ -4252,6 +4568,8 @@ CheckShipmentBolQuery = TypedDict("CheckShipmentBolQuery", {
 
 ShipmentBolCheck = TypedDict("ShipmentBolCheck", {
     "proNumber": "str | None",
+    "shipmentId": "str | None",
+    "mode": "ShipmentBolMode",
 })
 
 ShipmentDefaultsResponse = TypedDict("ShipmentDefaultsResponse", {
@@ -4293,6 +4611,7 @@ ShipmentDefaultsResponse = TypedDict("ShipmentDefaultsResponse", {
     "billingTransferStatus": "ShipmentBillingTransferStatus",
     "operatingContext": "ShipmentOperatingContext",
     "moves": "list[ShipmentMove]",
+    "accessorials": "list[ShipmentAccessorial]",
     "freight": "ShipmentFreight",
     "charges": "ShipmentCharges | None",
     "rating": "ShipmentRating",
@@ -4302,6 +4621,7 @@ ShipmentDefaultsResponse = TypedDict("ShipmentDefaultsResponse", {
     "transferredToBillingAt": "int | None",
     "markedReadyToBillAt": "int | None",
     "billedAt": "int | None",
+    "reinstatedAt": "int | None",
     "statusChangedAt": "int",
     "requirements": "ShipmentRequirements",
 })
@@ -4314,9 +4634,9 @@ ListShipmentFacetsQuery = TypedDict("ListShipmentFacetsQuery", {
 })
 
 ShipmentReplacement = TypedDict("ShipmentReplacement", {
-    "serviceTypeId": NotRequired["str | None"],
+    "serviceTypeId": "str",
     "shipmentTypeId": NotRequired["str | None"],
-    "customerId": NotRequired["str | None"],
+    "customerId": "str",
     "billToCustomerId": NotRequired["str | None"],
     "tractorTypeId": NotRequired["str | None"],
     "trailerTypeId": NotRequired["str | None"],
@@ -4329,6 +4649,7 @@ ShipmentReplacement = TypedDict("ShipmentReplacement", {
     "freightTerms": NotRequired["ShipmentFreightTerms"],
     "operatingContext": NotRequired["ShipmentOperatingDefaults"],
     "moves": NotRequired["list[ShipmentMoveInput]"],
+    "accessorials": NotRequired["list[ShipmentAccessorial]"],
     "freight": NotRequired["ShipmentFreightInput"],
 })
 
@@ -4349,6 +4670,26 @@ ShipmentStopEvent = TypedDict("ShipmentStopEvent", {
     "occurredAt": "int",
 })
 
+ShipmentMoveSplit = TypedDict("ShipmentMoveSplit", {
+    "version": "int",
+    "moveId": "str",
+    "after": "str",
+    "locationId": "str",
+    "country": "OperatingMarket",
+    "timezone": "str",
+    "dropAt": "int",
+    "dropUntil": NotRequired["int | None"],
+    "pickupAt": "int",
+    "pickupUntil": NotRequired["int | None"],
+    "dropHandling": "ShipmentStopHandling",
+    "pickupHandling": "ShipmentStopHandling",
+})
+
+ShipmentMoveRejoin = TypedDict("ShipmentMoveRejoin", {
+    "version": "int",
+    "moveId": "str",
+})
+
 ShipmentCompletion = TypedDict("ShipmentCompletion", {
     "version": "int",
     "deliveredAt": "int",
@@ -4361,11 +4702,16 @@ ShipmentFormulaRate = TypedDict("ShipmentFormulaRate", {
     "country": "OperatingMarket",
     "distance": "ShipmentDistance",
     "inputs": NotRequired["list[FormulaInput]"],
+    "supplement": NotRequired["FormulaSupplement"],
+})
+
+ShipmentManualRateCharges = TypedDict("ShipmentManualRateCharges", {
+    "freight": "Money",
 })
 
 ShipmentManualRate = TypedDict("ShipmentManualRate", {
     "version": "int",
-    "charges": "ShipmentCharges",
+    "charges": "ShipmentManualRateCharges",
     "overrideReason": NotRequired["str"],
 })
 
